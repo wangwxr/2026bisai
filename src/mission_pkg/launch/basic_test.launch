@@ -1,0 +1,34 @@
+<launch>
+    <!-- 任务参数配置 -->
+    <param name="goal_topic" value="/move_base_simple/goal" type="str"/>
+    <param name="planner_cmd_topic" value="/planning/pos_cmd" type="str"/>
+
+    <!-- 安全边界参数 -->
+    <param name="safety/enabled" value="true" type="bool"/>
+    <param name="safety/x_min" value="-1.0" type="double"/>
+    <param name="safety/x_max" value="3.0" type="double"/>
+    <param name="safety/y_min" value="-3.0" type="double"/>
+    <param name="safety/y_max" value="3.0" type="double"/>
+    <param name="safety/z_min" value="-0.1" type="double"/>
+    <param name="safety/z_max" value="2.0" type="double"/>
+
+    <!-- 运行任务节点 -->
+    <node pkg="mission_pkg" type="bt_ros" name="basic_test_node" output="screen">
+        <param name="config_path" value="$(find mission_pkg)/config/basic_test.xml" type="str"/>
+    </node>
+
+    <!-- 日志录制（可选，默认开启） -->
+    <arg name="enable_logging" default="true"/>
+    
+    <node if="$(arg enable_logging)" 
+          pkg="rosbag" 
+          type="record" 
+          name="mission_logger"
+          args="/mavros/local_position/odom 
+                /mavros/state 
+                /mavros/setpoint_raw/local 
+                /objects 
+                /planning/pos_cmd 
+                /move_base_simple/goal 
+                -o $(env HOME)/28com_uav/mission_logs/basic_test_"/>
+</launch>

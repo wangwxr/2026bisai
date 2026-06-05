@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="HitBalloon">
+  
+  <BehaviorTree ID="HitBalloon">
+    <Sequence name="MainLoop">
+      <!-- 1. 起飞到 1.0 米高度 -->
+      <Takeoff goal="0.0;-0.9;1.0" auto_arm="0" tolerance="0.1"/>
+      
+      <!-- 2. 旋转到 -90 度（朝向气球方向） -->
+      <GoTo goal="0.0;-0.9;1.0" yaw="-1.570796" yaw_tolerance="0.05" yaw_rate="0.5"/>
+      
+      <!-- 3. 实时跟踪气球并视觉伺服撞击 -->
+      <Parallel success_count="1" failure_count="1">
+        <!-- 持续跟踪：实时计算气球像素坐标 -->
+        <TargetTracker 
+            object_name="red_balloon"
+            confidence_threshold="0.8"
+            pixel_target="{balloon_pixel}" />
+        
+        <!-- 视觉伺服：四阶段PD控制 -->
+        <VisualServo 
+            pixel_target="{balloon_pixel}"
+            kd_y="0.0016"
+            kd_z="0.0005"
+            approach_area_threshold="0.35" />
+      </Parallel>
+      
+      <!-- 4. 返回起点 -->
+      <GoTo goal="0.0;0.0;1.0" tolerance="0.2" />
+      
+      <!-- 5. 降落 -->
+      <Land use_speed="0" />
+    </Sequence>
+  </BehaviorTree>
+
+</root>

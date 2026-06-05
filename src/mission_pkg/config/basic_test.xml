@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="BasicTest">
+  
+  <BehaviorTree ID="BasicTest">
+    <Sequence name="BasicTestSequence">
+      <ArucoDetector aruco_id="{detected_aruco_id}"/>
+    </Sequence>
+  </BehaviorTree>
+
+</root>

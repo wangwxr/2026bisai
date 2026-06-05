@@ -1,0 +1,41 @@
+<launch>
+    <!-- 日志目录（从环境变量 LOG_DIR 读取，未设置则使用默认值） -->
+    <arg name="log_dir" default="$(optenv LOG_DIR /home/nvidia/28com_uav/logs/default)"/>
+
+    <!-- 从配置文件加载相机参数 (内参+外参) -->
+    <rosparam file="$(env HOME)/28com_uav/config/d435i_camera.yaml" command="load"/>
+    
+    <!-- 话题配置 -->
+    <param name="detect_result_topic" value="/objects" type="str"/>
+    <param name="goal_topic" value="/move_base_simple/goal" type="str"/>
+    <param name="planner_cmd_topic" value="/planning/pos_cmd" type="str"/>
+
+    <!-- 安全边界参数 -->
+    <param name="safety/enabled" value="true" type="bool"/>
+    <param name="safety/x_min" value="-0.5" type="double"/>
+    <param name="safety/x_max" value="5.0" type="double"/>
+    <param name="safety/y_min" value="-4.0" type="double"/>
+    <param name="safety/y_max" value="1.0" type="double"/>
+    <param name="safety/z_min" value="-0.1" type="double"/>
+    <param name="safety/z_max" value="2.0" type="double"/>
+
+    <!-- 运行任务节点 -->
+    <node pkg="mission_pkg" type="bt_ros" name="hit_balloon_node" output="screen">
+        <param name="config_path" value="$(find mission_pkg)/config/hit_balloon.xml" type="str"/>
+    </node>
+
+    <!-- 日志录制（可选，默认开启） -->
+    <arg name="enable_logging" default="true"/>
+    
+    <node if="$(arg enable_logging)" 
+          pkg="rosbag" 
+          type="record" 
+          name="mission_logger"
+          args="/mavros/local_position/odom 
+                /mavros/state 
+                /mavros/setpoint_raw/local 
+                /objects 
+                /planning/pos_cmd 
+                /move_base_simple/goal 
+                -o $(arg log_dir)/mission_"/>
+</launch>

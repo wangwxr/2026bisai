@@ -1,0 +1,36 @@
+# 目标检测配置文件
+
+# 模型配置
+model:
+  path: "$(find object_det)/models/best.pt"  # 模型文件路径
+  conf_threshold: 0.5                         # 置信度阈值 [0.0-1.0]
+  use_half: true                             # 是否使用半精度（FP16）
+  max_detections: 2                          # 单帧最大检测数量
+
+# 目标类别配置
+detection:
+  target_classes: ["square_frame", "red_balloon"]         # 需要检测的目标类别
+
+# 气球追踪配置
+balloon_tracking:
+  red_channel_threshold: 60                   # 红色通道阈值 [0-255]
+
+# 性能与节流配置
+performance:
+  max_process_fps: 10.0                       # 算法最高处理帧率 (防满载卡死)
+
+# 图像保存配置（调试用）
+image_saving:
+  enabled: false                              # 是否开启自动保存（需要通过 log_dir 参数指定保存目录）
+  save_classes: ["red_balloon"]               # 需要保存图片的类别
+
+# ROS 话题配置
+topics:
+  image_input: "/camera/color/image_raw"      # 输入图像话题
+  detection_output: "/objects"                # 检测结果输出话题
+  control_input: "/detect_ctrl"               # 检测控制话题
+
+# 可视化配置
+visualization:
+  show_window: true                           # 是否显示检测窗口
+  window_name: "Object Detection"             # 窗口名称
